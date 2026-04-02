@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIMEX — Find Your Anime</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07080f;
+    --bg2: #0d0f1c;
+    --bg3: #111428;
+    --accent: #00d4ff;
+    --accent2: #ff2d7a;
+    --accent3: #7c3aff;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --border: rgba(0, 212, 255, 0.15);
+    --card-bg: rgba(13, 15, 28, 0.95);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Orb effects */
+  .orb1, .orb2 {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(124, 58, 255, 0.12); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(255, 45, 122, 0.08); bottom: 100px; left: -100px; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 40px 0 32px;
+    position: relative;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo-block { flex: 1; min-width: 220px; }
+
+  .logo-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.8;
+  }
+
+  .logo-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 0.9;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-tagline {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .header-stat {
+    text-align: right;
+    padding-bottom: 8px;
+  }
+
+  .header-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+  }
+
+  .header-stat .label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent3), transparent);
+    margin-bottom: 40px;
+    opacity: 0.4;
+  }
+
+  /* FILTER SECTION */
+  .filter-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  .filter-block {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .filter-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+  }
+
+  .filter-block:nth-child(2)::before {
+    background: linear-gradient(90deg, var(--accent2), var(--accent3));
+  }
+
+  .filter-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .filter-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .filter-block:nth-child(2) .filter-num { background: var(--accent2); }
+
+  .filter-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .filter-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-left: auto;
+  }
+
+  /* Genre Pills */
+  .genre-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .genre-pill {
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: 1px solid rgba(0,212,255,0.25);
+    background: rgba(0,212,255,0.04);
+    color: #8fa0b8;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    font-family: 'Rajdhani', sans-serif;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .genre-pill:hover {
+    border-color: rgba(0,212,255,0.5);
+    color: var(--text);
+    background: rgba(0,212,255,0.08);
+    transform: translateY(-1px);
+  }
+
+  .genre-pill.active {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.15);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2);
+  }
+
+  .genre-pill .icon { font-size: 14px; }
+
+  .selected-bar {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(0,212,255,0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(0,212,255,0.1);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .selected-bar.visible { display: flex; }
+  .sel-tag {
+    background: rgba(0,212,255,0.12);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Prompt box */
+  .prompt-area {
+    position: relative;
+  }
+
+  .prompt-input {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,45,122,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    resize: none;
+    height: 90px;
+    transition: border-color 0.2s;
+    letter-spacing: 0.5px;
+    outline: none;
+  }
+
+  .prompt-input:focus { border-color: rgba(255,45,122,0.5); }
+  .prompt-input::placeholder { color: var(--muted); }
+
+  .prompt-hint {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hint-chip {
+    padding: 4px 12px;
+    background: rgba(255,45,122,0.07);
+    border: 1px solid rgba(255,45,122,0.2);
+    border-radius: 100px;
+    font-size: 11px;
+    color: #e879a8;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .hint-chip:hover {
+    background: rgba(255,45,122,0.15);
+    transform: translateY(-1px);
+  }
+
+  /* SEARCH BUTTON */
+  .search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .search-meta {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .search-meta span { color: var(--accent); }
+
+  .btn-search {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-search:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,0.3); }
+  .btn-search:active { transform: translateY(0); }
+  .btn-search:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-clear {
+    padding: 14px 24px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-clear:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* RESULTS */
+  .results-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .results-count {
+    padding: 3px 12px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+
+  .anime-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .anime-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-banner {
+    height: 90px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .card-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    color: rgba(255,255,255,0.08);
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    letter-spacing: 2px;
+  }
+
+  .card-genres {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .card-genre-tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card-body { padding: 16px 18px 18px; }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+
+  .card-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: #8b95aa;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    font-weight: 400;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .card-score {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffd700;
+  }
+
+  .card-eps {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .card-match {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  /* Loading state */
+  .loading-state {
+    text-align: center;
+    padding: 60px 20px;
+    display: none;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .loader-ring {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(0,212,255,0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{ opacity: 0.5; } 50%{ opacity: 1; } }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .empty-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .empty-sub { font-size: 14px; color: var(--muted); }
+
+  .error-banner {
+    background: rgba(255,45,122,0.08);
+    border: 1px solid rgba(255,45,122,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #ff6ba8;
+    display: none;
+    margin-bottom: 20px;
+  }
+  .error-banner.visible { display: block; }
+
+  /* BANNER COLOR THEMES per genre */
+  .theme-sci-fi { background: linear-gradient(135deg, #0a1628, #0d2040); }
+  .theme-action { background: linear-gradient(135deg, #1a0a08, #2d1210); }
+  .theme-romance { background: linear-gradient(135deg, #1a0814, #2d1020); }
+  .theme-comedy { background: linear-gradient(135deg, #0f1a08, #182b10); }
+  .theme-horror { background: linear-gradient(135deg, #0f0a14, #1a1020); }
+  .theme-fantasy { background: linear-gradient(135deg, #14100a, #241a10); }
+  .theme-mystery { background: linear-gradient(135deg, #0a0f18, #101828); }
+  .theme-default { background: linear-gradient(135deg, #0d0f1c, #141828); }
+
+  /* Scroll to top hint */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    position: relative; z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb1"></div>
+<div class="orb2"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-jp">アニメ検索エンジン</div>
+        <div class="logo-main">ANIMEX</div>
+        <div class="logo-tagline">AI-Powered Anime Discovery</div>
+      </div>
+      <div class="header-stat">
+        <div class="num">∞</div>
+        <span class="label">Anime Universe</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="divider"></div>
+
+  <!-- FILTER BLOCK 1: GENRE SELECTION -->
+  <div class="filter-section">
+    <div class="filter-block">
+      <div class="filter-label">
+        <div class="filter-num">1</div>
+        <div class="filter-title">Genre Filter</div>
+        <div class="filter-sub">Select any combination</div>
+      </div>
+      <div class="genre-grid" id="genreGrid">
+        <!-- Genres injected by JS -->
+      </div>
+      <div class="selected-bar" id="selectedBar">
+        <span style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Active:</span>
+      </div>
+    </div>
+
+    <!-- FILTER BLOCK 2: AI PROMPT -->
+    <div class="filter-block">
+      <div class="filter-label">
+        <div class="filter-num">2</div>
+        <div class="filter-title">AI Prompt Filter</div>
+        <div class="filter-sub">Describe what you want — AI will find it</div>
+      </div>
+      <div class="prompt-area">
+        <textarea
+          class="prompt-input"
+          id="promptInput"
+          placeholder="e.g. an anime about a harem of 100 girlfriends but in sci-fi space setting... or a dark psychological thriller with time travel..."
+        ></textarea>
+      </div>
+      <div class="prompt-hint">
+        <span class="hint-chip" onclick="setPrompt('story like Death Note but in a fantasy world')">☆ Death Note in fantasy</span>
+        <span class="hint-chip" onclick="setPrompt('isekai where protagonist is overpowered but comedic')">☆ OP isekai comedy</span>
+        <span class="hint-chip" onclick="setPrompt('romance between two rivals with intense chemistry')">☆ rivals romance</span>
+        <span class="hint-chip" onclick="setPrompt('post-apocalyptic survival with mecha battles')">☆ mecha survival</span>
+        <span class="hint-chip" onclick="setPrompt('wholesome slice of life with cooking')">☆ cozy cooking</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH ROW -->
+  <div class="search-row">
+    <div class="search-meta">
+      Genres selected: <span id="genreCount">0</span> &nbsp;|&nbsp;
+      Prompt: <span id="promptStatus">none</span>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+      <button class="btn-search" id="searchBtn" onclick="searchAnime()">Find Anime →</button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-banner" id="errorBanner"></div>
+
+  <!-- LOADING -->
+  <div class="loading-state" id="loadingState">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Searching the Anime Universe...</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection" style="display:none">
+    <div class="results-header">
+      <div class="results-title">Results</div>
+      <div class="results-count" id="resultsCount">0 anime found</div>
+    </div>
+    <div class="anime-grid" id="animeGrid"></div>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">⛩</div>
+    <div class="empty-text">Your Journey Awaits</div>
+    <div class="empty-sub">Select genres or type a prompt above, then hit Find Anime</div>
+  </div>
+
+</div>
+
+<footer>ANIMEX © 2025 — Powered by Claude AI</footer>
+
+<script>
+const GENRES = [
+  { id: 'sci-fi',        label: 'Sci-Fi',        icon: '🚀', color: '#00d4ff' },
+  { id: 'action',        label: 'Action',         icon: '⚡', color: '#ff6b35' },
+  { id: 'romance',       label: 'Romance',        icon: '♥',  color: '#ff2d7a' },
+  { id: 'comedy',        label: 'Comedy',         icon: '★',  color: '#7ed957' },
+  { id: 'horror',        label: 'Horror',         icon: '💀', color: '#a855f7' },
+  { id: 'fantasy',       label: 'Fantasy',        icon: '⚔',  color: '#f59e0b' },
+  { id: 'mystery',       label: 'Mystery',        icon: '◉',  color: '#6366f1' },
+  { id: 'psychological', label: 'Psychological',  icon: '◈',  color: '#ec4899' },
+  { id: 'mecha',         label: 'Mecha',          icon: '⬡',  color: '#14b8a6' },
+  { id: 'isekai',        label: 'Isekai',         icon: '⬟',  color: '#8b5cf6' },
+  { id: 'sports',        label: 'Sports',         icon: '◉',  color: '#10b981' },
+  { id: 'slice-of-life', label: 'Slice of Life',  icon: '☁',  color: '#f9a8d4' },
+  { id: 'supernatural',  label: 'Supernatural',   icon: '◆',  color: '#c084fc' },
+  { id: 'thriller',      label: 'Thriller',       icon: '⬥',  color: '#f87171' },
+  { id: 'adventure',     label: 'Adventure',      icon: '◎',  color: '#34d399' },
+  { id: 'drama',         label: 'Drama',          icon: '★',  color: '#a78bfa' },
+  { id: 'harem',         label: 'Harem',          icon: '♦',  color: '#fb7185' },
+  { id: 'cyberpunk',     label: 'Cyberpunk',      icon: '◈',  color: '#22d3ee' },
+];
+
+let selectedGenres = new Set();
+
+function initGenres() {
+  const grid = document.getElementById('genreGrid');
+  GENRES.forEach(g => {
+    const pill = document.createElement('div');
+    pill.className = 'genre-pill';
+    pill.dataset.id = g.id;
+    pill.innerHTML = `<span class="icon">${g.icon}</span>${g.label}`;
+    pill.style.setProperty('--gc', g.color);
+    pill.addEventListener('click', () => toggleGenre(g, pill));
+    grid.appendChild(pill);
+  });
+}
+
+function toggleGenre(genre, pill) {
+  if (selectedGenres.has(genre.id)) {
+    selectedGenres.delete(genre.id);
+    pill.classList.remove('active');
+    pill.style.borderColor = '';
+    pill.style.color = '';
+    pill.style.background = '';
+    pill.style.boxShadow = '';
+  } else {
+    selectedGenres.add(genre.id);
+    pill.classList.add('active');
+    pill.style.borderColor = genre.color;
+    pill.style.color = genre.color;
+    pill.style.background = `${genre.color}18`;
+    pill.style.boxShadow = `0 0 12px ${genre.color}30`;
+  }
+  updateMeta();
+  updateSelectedBar();
+}
+
+function updateSelectedBar() {
+  const bar = document.getElementById('selectedBar');
+  const names = [...selectedGenres].map(id => GENRES.find(g => g.id === id)?.label || id);
+  if (names.length === 0) {
+    bar.classList.remove('visible');
+    return;
+  }
+  bar.classList.add('visible');
+  bar.innerHTML = `<span style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Active:</span>`;
+  names.forEach(n => {
+    const tag = document.createElement('span');
+    tag.className = 'sel-tag';
+    tag.textContent = n;
+    bar.appendChild(tag);
+  });
+}
+
+function updateMeta() {
+  document.getElementById('genreCount').textContent = selectedGenres.size;
+  const prompt = document.getElementById('promptInput').value.trim();
+  document.getElementById('promptStatus').textContent = prompt ? `"${prompt.substring(0,30)}${prompt.length>30?'...':''}"` : 'none';
+}
+
+function setPrompt(text) {
+  document.getElementById('promptInput').value = text;
+  updateMeta();
+}
+
+function clearAll() {
+  selectedGenres.clear();
+  document.querySelectorAll('.genre-pill.active').forEach(p => {
+    p.classList.remove('active');
+    p.style.borderColor = '';
+    p.style.color = '';
+    p.style.background = '';
+    p.style.boxShadow = '';
+  });
+  document.getElementById('promptInput').value = '';
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'block';
+  document.getElementById('errorBanner').classList.remove('visible');
+  updateMeta();
+  updateSelectedBar();
+}
+
+async function searchAnime() {
+  const genres = [...selectedGenres];
+  const prompt = document.getElementById('promptInput').value.trim();
+
+  if (genres.length === 0 && !prompt) {
+    showError('Please select at least one genre OR enter a prompt to search.');
+    return;
+  }
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('errorBanner').classList.remove('visible');
+  document.getElementById('loadingState').classList.add('visible');
+
+  const systemPrompt = `You are an anime expert database. When asked, return a JSON array of anime recommendations. 
+Return ONLY a JSON array — no markdown, no explanation, no backticks.
+Each object must have exactly these fields:
+- title: English title (string)
+- titleJp: Japanese title in romaji (string)  
+- genres: array of genre strings (max 3)
+- description: 2-sentence plot summary (string)
+- score: MAL score out of 10 (number, 1 decimal)
+- episodes: episode count as string e.g. "24 eps" or "Movie" or "Ongoing"
+- matchReason: one short sentence why it matches the request (string)
+- matchScore: percentage match 70-99 (number)
+- theme: one of: sci-fi, action, romance, comedy, horror, fantasy, mystery, default (string)
+
+Return exactly 8 anime. Include real existing anime AND creative suggestions that fit the request. For unusual prompts that may not have a perfect match, find the closest real anime and explain how it matches.`;
+
+  let userMsg = '';
+  if (genres.length > 0 && prompt) {
+    userMsg = `Find anime that match ALL of these genres: ${genres.join(', ')} AND also match this description: "${prompt}"`;
+  } else if (genres.length > 0) {
+    userMsg = `Find the best anime in these genres: ${genres.join(', ')}. Mix must-watches with hidden gems.`;
+  } else {
+    userMsg = `Find anime that match this description: "${prompt}"`;
+  }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    const data = await res.json();
+    const raw = data.content?.find(b => b.type === 'text')?.text || '';
+
+    let animes;
+    try {
+      const cleaned = raw.replace(/```json|```/g, '').trim();
+      animes = JSON.parse(cleaned);
+    } catch {
+      throw new Error('Could not parse anime results. Please try again.');
+    }
+
+    renderResults(animes, genres, prompt);
+  } catch (err) {
+    showError(err.message || 'Something went wrong. Please try again.');
+  } finally {
+    document.getElementById('loadingState').classList.remove('visible');
+    btn.disabled = false;
+  }
+}
+
+function renderResults(animes, genres, prompt) {
+  const grid = document.getElementById('animeGrid');
+  grid.innerHTML = '';
+
+  document.getElementById('resultsCount').textContent = `${animes.length} anime found`;
+  document.getElementById('resultsSection').style.display = 'block';
+
+  const genreColors = {
+    'sci-fi': '#00d4ff', 'action': '#ff6b35', 'romance': '#ff2d7a',
+    'comedy': '#7ed957', 'horror': '#a855f7', 'fantasy': '#f59e0b',
+    'mystery': '#6366f1', 'psychological': '#ec4899', 'mecha': '#14b8a6',
+    'isekai': '#8b5cf6', 'sports': '#10b981', 'slice of life': '#f9a8d4',
+    'supernatural': '#c084fc', 'thriller': '#f87171', 'adventure': '#34d399',
+    'drama': '#a78bfa', 'harem': '#fb7185', 'cyberpunk': '#22d3ee',
+  };
+
+  animes.forEach((a, i) => {
+    const themeClass = `theme-${a.theme || 'default'}`;
+    const matchColor = a.matchScore >= 90 ? '#7ed957' : a.matchScore >= 80 ? '#00d4ff' : '#f59e0b';
+    const card = document.createElement('div');
+    card.className = 'anime-card';
+    card.style.animationDelay = `${i * 0.06}s`;
+
+    const genreTags = (a.genres || []).slice(0,3).map(g => {
+      const col = genreColors[g.toLowerCase()] || '#888';
+      return `<span class="card-genre-tag" style="background:${col}20;color:${col};border:1px solid ${col}40">${g}</span>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="card-banner ${themeClass}">
+        <div class="card-rank">${String(i+1).padStart(2,'0')}</div>
+        <div class="card-genres">${genreTags}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${escHtml(a.title)}</div>
+        <div class="card-jp">${escHtml(a.titleJp || '')}</div>
+        <div class="card-desc">${escHtml(a.description)}</div>
+        <div style="font-size:11px;color:#8b95aa;font-style:italic;margin-bottom:12px;line-height:1.5;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:6px;border-left:2px solid rgba(255,255,255,0.1)">
+          ${escHtml(a.matchReason)}
+        </div>
+        <div class="card-meta">
+          <div class="card-score">★ ${a.score || '?'}</div>
+          <div class="card-eps">${escHtml(a.episodes || '')}</div>
+          <div class="card-match" style="background:${matchColor}18;color:${matchColor};border:1px solid ${matchColor}40">${a.matchScore}% match</div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBanner');
+  b.textContent = '⚠ ' + msg;
+  b.classList.add('visible');
+  document.getElementById('loadingState').classList.remove('visible');
+  document.getElementById('emptyState').style.display = 'block';
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('promptInput').addEventListener('input', updateMeta);
+
+initGenres();
+updateMeta();
+</script>
+</body>
+</html>
